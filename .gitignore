@@ -1,0 +1,7 @@
+Debug/
+Release/
+*.exe
+*.o
+.metadata/
+.settings/
+*.pdf
