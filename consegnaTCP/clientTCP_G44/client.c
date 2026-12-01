@@ -24,6 +24,20 @@ void ClearWinSock() {
 #endif
 }
 
+// riceve esattamente len byte: una sola recv() potrebbe restituirne di meno
+int RecvAll(int sock, char *buf, int len) {
+	int totalBytesRcvd = 0;
+	int bytesRcvd;
+	while (totalBytesRcvd < len) {
+		bytesRcvd = recv(sock, buf + totalBytesRcvd, len - totalBytesRcvd, 0);
+		if (bytesRcvd <= 0) {
+			return bytesRcvd;  // errore o connessione chiusa
+		}
+		totalBytesRcvd += bytesRcvd;
+	}
+	return totalBytesRcvd;
+}
+
 int main(void) {
 	setvbuf(stdout, NULL, _IONBF, 0);
 
@@ -73,7 +87,7 @@ int main(void) {
 	// ricezione di "connessione avvenuta"
 	char buffer[BUFFERSIZE];
 	memset(buffer, 0, BUFFERSIZE);
-	if (recv(c_socket, buffer, BUFFERSIZE, 0) <= 0) {
+	if (RecvAll(c_socket, buffer, BUFFERSIZE) <= 0) {
 		ErrorHandler("recv() fallita.\n");
 		closesocket(c_socket);
 		ClearWinSock();
@@ -81,7 +95,7 @@ int main(void) {
 	}
 	printf("%s\n", buffer);
 
-	numeri num;
+	operandi num;
 	int n1, n2, n3;
 	while (1) {
 		printf("Inserisci tre numeri interi n1 n2 n3: ");
@@ -105,7 +119,7 @@ int main(void) {
 		}
 
 		memset(buffer, 0, BUFFERSIZE);
-		if (recv(c_socket, buffer, BUFFERSIZE, 0) <= 0) {
+		if (RecvAll(c_socket, buffer, BUFFERSIZE) <= 0) {
 			ErrorHandler("Connessione chiusa dal server.\n");
 			break;
 		}

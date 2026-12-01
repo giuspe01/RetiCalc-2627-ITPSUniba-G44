@@ -5,11 +5,11 @@
 #define QLEN 5            // dimensione della coda di attesa
 #define BUFFERSIZE 64     // dimensione delle stringhe inviate dal server
 
-// numeri inviati dal client al server
+// i tre operandi inviati dal client al server
 typedef struct {
 	int n1;
 	int n2;
 	int n3;
-} numeri;
+} operandi;
 
 #endif /* PROTOCOL_H_ */

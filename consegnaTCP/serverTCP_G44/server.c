@@ -25,6 +25,20 @@ void ClearWinSock() {
 #endif
 }
 
+// riceve esattamente len byte: una sola recv() potrebbe restituirne di meno
+int RecvAll(int sock, char *buf, int len) {
+	int totalBytesRcvd = 0;
+	int bytesRcvd;
+	while (totalBytesRcvd < len) {
+		bytesRcvd = recv(sock, buf + totalBytesRcvd, len - totalBytesRcvd, 0);
+		if (bytesRcvd <= 0) {
+			return bytesRcvd;  // errore o connessione chiusa
+		}
+		totalBytesRcvd += bytesRcvd;
+	}
+	return totalBytesRcvd;
+}
+
 int main(int argc, char *argv[]) {
 	setvbuf(stdout, NULL, _IONBF, 0);
 
@@ -79,7 +93,7 @@ int main(int argc, char *argv[]) {
 	socklen_t client_len;
 	int client_socket;
 	char buffer[BUFFERSIZE];
-	numeri num;
+	operandi num;
 
 	printf("Server in ascolto sulla porta %d...\n", port);
 
@@ -98,7 +112,7 @@ int main(int argc, char *argv[]) {
 		send(client_socket, buffer, BUFFERSIZE, 0);
 
 		// si ricevono i numeri finche' il client non chiude la connessione
-		while (recv(client_socket, (char*) &num, sizeof(num), 0) > 0) {
+		while (RecvAll(client_socket, (char*) &num, sizeof(num)) > 0) {
 			int n1 = ntohl(num.n1);
 			int n2 = ntohl(num.n2);
 			int n3 = ntohl(num.n3);
