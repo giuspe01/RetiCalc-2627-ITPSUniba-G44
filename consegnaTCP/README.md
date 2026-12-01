@@ -4,6 +4,8 @@ Giuseppe Petronella
 
 Sistema operativo: Windows 11
 
+Ambiente di sviluppo: Eclipse CDT con compilatore MinGW (gcc)
+
 ## Contenuto
 
 - `serverTCP_G44`: progetto Eclipse del server (`server.c`, `protocol.h`)
